@@ -20,6 +20,16 @@ enum ProjectFileSafety {
         do{return fingerprint(try readBounded(url))}catch let error as NSError{if error.domain==NSPOSIXErrorDomain&&error.code==Int(ENOENT){return nil};throw error}
     }
     static func write(_ data:Data,to url:URL,expected:String?,checkRevision:Bool)throws->Result {
+        #if FORMA_STORE
+        // A chosen file does not grant its folder, so no lock file can sit beside it. Coordination covers other Mac apps and
+        // the revision check still catches any program that wrote the file since this window read it.
+        var refused:NSError?,outcome:Swift.Result<Result,Error>?
+        NSFileCoordinator().coordinate(writingItemAt:url,options:.forReplacing,error:&refused){target in outcome=Swift.Result{
+            if checkRevision{let actual=try current(target);if actual != expected{return .conflict(actual)}}
+            try data.write(to:target,options:.atomic);return .written
+        }}
+        if let outcome{return try outcome.get()};throw refused ?? NSError(domain:"The project file is not available.",code:4)
+        #else
         let lock=url.path+".oanarina-mcp.lock"
         let descriptor=Darwin.open(lock,O_WRONLY|O_CREAT|O_EXCL,mode_t(0o600))
         guard descriptor>=0 else{if errno==EEXIST{throw NSError(domain:"Another project transaction is in progress. Retry after it finishes. A lock left by a crashed process requires manual removal.",code:3)};throw NSError(domain:NSPOSIXErrorDomain,code:Int(errno))}
@@ -30,5 +40,6 @@ enum ProjectFileSafety {
         if checkRevision{let actual=try current(url);if actual != expected{return .conflict(actual)}}
         try data.write(to:url,options:.atomic)
         return .written
+        #endif
     }
 }

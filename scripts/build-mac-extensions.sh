@@ -6,14 +6,16 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 APP="${1:-build/Forma.app}"
 IDENTITY="${2:--}"
+INFO="${3:-macos/Info.plist}"
 WORK="build/extensions"
+BASE_ID="${BASE_ID:-com.oanarinaldi.uitool}"
 ENTITLEMENTS="macos/extensions/Extension.entitlements"
 rm -rf "$WORK" "$APP/Contents/PlugIns" "$APP/Contents/Library/Spotlight"
 mkdir -p "$WORK" "$APP/Contents/PlugIns" "$APP/Contents/Library/Spotlight"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
 SDK_VERSION="$(xcrun --sdk macosx --show-sdk-version)"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' macos/Info.plist)"
-BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' macos/Info.plist)"
+VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$INFO")"
+BUILD="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$INFO")"
 extension(){ # name id principal point attribute-keys source frameworks...
  local name="$1" id="$2" principal="$3" point="$4" attribute="$5" source="$6"
  shift 6
@@ -54,8 +56,8 @@ PLIST
  codesign --force --sign "$IDENTITY" --timestamp=none --entitlements "$ENTITLEMENTS" "$out"
 }
 TYPES='<array><string>com.oanarinaldi.forma.project</string></array>'
-extension FormaQuickLook com.oanarinaldi.uitool.qlpreview FormaPreviewProvider com.apple.quicklook.preview "<key>QLIsDataBasedPreview</key><true/><key>QLSupportedContentTypes</key>$TYPES<key>QLSupportsSearchableItems</key><false/>" macos/extensions/QuickLookPreview.swift Foundation QuickLookUI CoreGraphics CoreText ImageIO UniformTypeIdentifiers
-extension FormaThumbnail com.oanarinaldi.uitool.qlthumbnail FormaThumbnailProvider com.apple.quicklook.thumbnail "<key>QLSupportedContentTypes</key>$TYPES<key>QLThumbnailMinimumDimension</key><integer>16</integer>" macos/extensions/QuickLookThumbnail.swift Foundation QuickLookThumbnailing CoreGraphics CoreText ImageIO
+extension FormaQuickLook $BASE_ID.qlpreview FormaPreviewProvider com.apple.quicklook.preview "<key>QLIsDataBasedPreview</key><true/><key>QLSupportedContentTypes</key>$TYPES<key>QLSupportsSearchableItems</key><false/>" macos/extensions/QuickLookPreview.swift Foundation QuickLookUI CoreGraphics CoreText ImageIO UniformTypeIdentifiers
+extension FormaThumbnail $BASE_ID.qlthumbnail FormaThumbnailProvider com.apple.quicklook.thumbnail "<key>QLSupportedContentTypes</key>$TYPES<key>QLThumbnailMinimumDimension</key><integer>16</integer>" macos/extensions/QuickLookThumbnail.swift Foundation QuickLookThumbnailing CoreGraphics CoreText ImageIO
 # Spotlight still runs classic importers from Contents/Library/Spotlight; on macOS 27 it never called a CSImportExtension.
 # Spotlight can keep resolving .oui to the type identifier of earlier releases long after it is gone, so both are claimed.
 IMPORTER="$APP/Contents/Library/Spotlight/FormaImporter.mdimporter"
@@ -72,7 +74,7 @@ cat > "$IMPORTER/Contents/Info.plist" <<PLIST
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundleDocumentTypes</key><array><dict><key>CFBundleTypeRole</key><string>MDImporter</string><key>LSItemContentTypes</key><array><string>com.oanarinaldi.forma.project</string><string>com.oanarinaldi.ui-document</string></array></dict></array>
 <key>CFBundleExecutable</key><string>FormaImporter</string>
-<key>CFBundleIdentifier</key><string>com.oanarinaldi.uitool.mdimporter</string>
+<key>CFBundleIdentifier</key><string>$BASE_ID.mdimporter</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 <key>CFBundleName</key><string>FormaImporter</string>
 <key>CFBundlePackageType</key><string>BNDL</string>

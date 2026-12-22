@@ -69,7 +69,7 @@ Setting the application appearance while running changes the actual WKWebView's 
 ## Not done
 
 - **Dragging canvas layers to Finder**: starting a native drag from the canvas needs a new renderer-to-shell message, which the current rule against broadening IPC excludes. Needs a decision. The Export dialog preview can be dragged.
-- **App Sandbox**: not adopted. A copy under a separate bundle identifier, with the sandbox, network server, network client, print and user-selected file entitlements, passed `--smoke-test` and the save, export and drop acceptance groups, so the 127.0.0.1:51981 server, WKWebView, the clipboard and panels work. It failed `--integration-smoke-test` at the MCP checks, which spawn `node`, and it cannot ship for three reasons those runs do not reach, because their files sit inside the container. Save takes a sibling `.oanarina-mcp.lock` next to the project, and live context writes a sibling `.oanarina-live.json`, neither of which a user-selected file grants. Window restoration stores paths, which need security-scoped bookmarks. And WebKit's data store moves into the container, so every existing person's local files, recovery copies and versions would disappear unless a container migration is built and tested against real data.
+- **App Sandbox**: adopted for the Mac App Store edition only, under a separate bundle identifier, so nobody's existing local data moves into a container. The website edition stays outside the sandbox and keeps the outside helper and live context. See [MAC-APP-STORE.md](MAC-APP-STORE.md).
 - **Update checks and release notes**: there is no release feed to read. They need one published first.
 
 ## Quick Look and Spotlight

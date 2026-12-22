@@ -1,0 +1,21 @@
+Forma is a document-based design app for the Mac: interface design, whiteboard and slides. No account or sign-in is needed, there are no purchases, and every feature is available on first launch.
+
+QUICK TOUR
+1. Launch Forma and create a new design, whiteboard or slide deck from the home screen, or start from a template.
+2. In a design, press F and drag to draw a frame, R for a rectangle, T for text. The right panel edits the selected layer.
+3. File > Save writes a .oui project to the place you choose. File > Open reads it back.
+4. File > Export writes PNG, JPEG, SVG or PDF.
+
+NETWORK SERVER ENTITLEMENT (com.apple.security.network.server)
+Forma's editor is drawn by WebKit inside a native AppKit window. The app serves its own bundled editor files to that web view through Network.framework (NWListener) on 127.0.0.1 port 51983 only. The listener is restricted to the loopback interface, so it is not reachable from the local network or the internet. It serves only read-only files from inside the app bundle, never the user's projects. It starts at launch and stops when the app quits. Without this entitlement the window would stay empty, because the sandbox would refuse the listener. To see it, launch the app: every window you see is loaded this way.
+
+NETWORK CLIENT ENTITLEMENT (com.apple.security.network.client)
+Used by the web view to load those bundled files, to preview or download a Google Font the user picks, and to show web content the user embeds.
+
+FILES
+Forma opens and saves only files and folders the user picks in system dialogs, drops on a window or opens from Finder. App-scoped bookmarks let Open Recent reopen those files after a relaunch.
+
+PRIVACY
+Forma has no analytics, no advertising and no accounts, and it does not collect data.
+
+Forma is an original app written by the developer. It is also offered as a free download on the developer's website.

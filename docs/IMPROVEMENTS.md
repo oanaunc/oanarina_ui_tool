@@ -498,7 +498,7 @@ These prevent the next round of complaints, so they matter as much as any featur
 
 | ID | Feature | Why |
 | --- | --- | --- |
-| UI-02-027 | App sandbox file access | Not adopted. A sandboxed probe passed the basic smoke, save, export and drop, so the local server and clipboard work, but it failed the integration run. Save's sibling lock file, live context's sibling file, path-based window restoration and the move of existing local data into a container all remain unsolved. |
+| UI-02-027 | App sandbox file access | The Mac App Store edition runs in the sandbox under its own identifier: chosen files stay reachable after a relaunch through security-scoped bookmarks, and saves use file coordination. The website edition is not sandboxed, and local data does not move between the two. |
 | UI-05-019 | Page loading on demand | Not implemented. A file is one validated JSON document, and undo, the crash journal, component sync and validation all need every page in memory. Loading pages on demand cannot be made safe for every existing file without redesigning those parts. |
 | UI-39-032 | Direct binary fig export | No working path. A file only Forma could read would be a .oui with the wrong extension, and no reference schema exists here to show that any other app opens it. |
 | UI-45-051 | Helper accessibility settings | No working path, and none is meaningful today: Forma runs no background helper and asks macOS for no Accessibility permission, so there is nothing to set. The Preferences guide says so. |

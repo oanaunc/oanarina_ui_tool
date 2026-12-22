@@ -26,7 +26,7 @@ describe('privacy claims are checked against the source',()=>{
   const html=readFileSync('index.html','utf8'),policy=connectPolicy(html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1]);expect(policy).toBeTruthy();expect(policyHosts(policy!).filter(h=>h!=='127.0.0.1').sort()).toEqual(['fonts.googleapis.com','fonts.gstatic.com']);expect(networkDisclosures[0].host).toContain('fonts.googleapis.com');expect(networkDisclosures[0].host).toContain('fonts.gstatic.com');
  });
  it('states the font request instead of claiming zero network use',()=>{expect(networkDisclosures[0].sends).toContain('IP address');expect(networkDisclosures[0].sends).toContain('Never project content');expect(privacyStatements.join(' ')).toContain('no account, analytics, telemetry');expect(privacyStatements.join(' ')).not.toMatch(/never connects|no network|offline only/i);});
- it('the native shell has no networking client of its own',()=>{const swift=readFileSync('macos/main.swift','utf8');expect(swift).not.toMatch(/URLSession|NSURLConnection/);expect([...new Set(swift.match(/https?:\/\/[^"\s]+/g)??[])].every(u=>u.startsWith('http://127.0.0.1:51981'))).toBe(true);});
+ it('the native shell has no networking client of its own',()=>{const swift=readFileSync('macos/main.swift','utf8');expect(swift).not.toMatch(/URLSession|NSURLConnection/);expect([...new Set(swift.match(/https?:\/\/[^"\s]+/g)??[])].every(u=>u.startsWith('http://127.0.0.1:\\(Edition.port)/'))).toBe(true);});
 });
 describe('privacy inventory',()=>{
  function storage(entries:Record<string,string>){const keys=Object.keys(entries);return {length:keys.length,key:(i:number)=>keys[i]??null,getItem:(k:string)=>entries[k]??null};}

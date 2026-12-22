@@ -1,3 +1,4 @@
+import {editionCommands} from './edition';
 import {useAnnotationView} from './annotation-view';
 import {devModeRefuses,devModeRefusesKey} from './dev-mode';
 import {applyFrameLayout,inferArrangement} from './auto-layout-wrap';
@@ -51,7 +52,7 @@ import {currentPage,useEditor} from './store';
 import {createInstance,exportArtwork,importImages,notifyError,openProject,pickFile,saveProject} from './files';
 import {descendants,effectiveVisible,isLocked,node} from './model';
 import type {DesignNode,Tool} from './model';
-export const commands=[
+const allCommands=[
  ['branches','Branches…','File',''],['storage','Storage and recovery…','File',''],['safe-mode','Restart in safe mode','Help',''],['design-health','Design health report…','Resources',''],['palette-exchange','Import or export color palette…','Resources',''],['batch-transforms','Batch transforms…','Object',''],['code-export','Design-to-code export…','File',''],['export-queue','Export queue…','File',''],['workspace-layouts','Workspace layouts…','View',''],['device-preview','Side-by-side device preview…','View',''],['command-usage','Command usage…','Help',''],['bug-report','Send feedback…','Help',''],['privacy-dashboard','Privacy dashboard…','Help',''],
  ['icons','Free icon library…','Resources',''],
  ['resource-library','UI kits, illustrations and tutorials…','Resources',''],
@@ -81,6 +82,7 @@ export const commands=[
  ['forward','Bring forward','Object','⌘]'],['backward','Send backward','Object','⌘['],
  ['control-button','Insert interactive button','Prototype',''],['control-toggle','Insert interactive toggle','Prototype',''],['control-checkbox','Insert interactive checkbox','Prototype',''],['control-radio','Insert interactive radio','Prototype',''],['present','Present prototype','Prototype','⌥⌘↵'],['prototype','Prototype mode','Prototype',''],['motion','Motion timeline','View',''],['toolbelt-draw','Draw mode','View',''],['annotation-details','Show annotations on canvas','View',''],['annotation-note','Annotate on canvas','View',''],['annotation-measure','Measure on canvas','View',''],['layout-guides','Show layout guides','View','⌃G'],['inspect','Inspect / Dev Mode','View','⇧D'],['comments','Comments','View',''],['fonts','Font library · Google & installed','Resources',''],['variables','Variables and modes…','Resources',''],['styles','Local design styles…','Resources',''],['asset-usage','Asset usage and unused candidates…','Resources',''],['components','Components and variants…','Resources',''],['colors','Color palette','Resources',''],['mcp','Free local MCP automation…','Resources',''],['roadmap','Feature register','Resources',''],['shortcuts','Keyboard shortcuts','Help','⌃⇧?'],['release-notes','Release notes','Help',''],['about','About Forma','Help',''],
 ] as const;
+export const commands=editionCommands(allCommands);
 export function runCommand(id:string,event?:Event){executeCommand(id,event);}
 /** Every rotation that is not a pointer drag, including the keyboard path on the canvas. */
 export function rotateSelectionBy(degrees:number){const s=useEditor.getState();s.edit(d=>{const page=d.pages.find(p=>p.id===s.pageId)!,before=s.motionOpen?sampleMotion(page.nodes,page.motion,s.motionTime):page.nodes,after=structuredClone(before),roots=normalizedRootSelection(after,s.selection).filter(n=>!isLocked(n,after));for(const n of roots){const rotation=n.rotation+degrees;if(Math.abs(rotation)>1e6)throw Error('The rotation exceeds the document limit.');rotateNodeAroundOrigin(after,n.id,rotation);}if(s.motionOpen){applyMotionEdits(page,before,after,roots.map(n=>n.id),s.motionTime,s.autoKey);if(page.nodes.some(n=>!Number.isFinite(n.rotation)||Math.abs(n.rotation)>1e6))throw Error('The base rotation exceeds the document limit.');}else page.nodes=after;});}

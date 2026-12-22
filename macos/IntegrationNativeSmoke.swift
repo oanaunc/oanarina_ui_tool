@@ -31,7 +31,7 @@ extension Studio {
         smokeReadyOverride={document in
             initial.closeApproved()
             document.window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
-            self.runSteps([{self.integrationMenus(document,$0)},{self.integrationAccelerators($0)},{self.integrationMenuState(document,$0)},{self.integrationFonts(document,$0)},{self.integrationPinch(document,$0)},{self.integrationAppearance(document,$0)},{self.integrationVersions(document,file,$0)},{self.integrationPrint(document,directory,$0)},{self.integrationShare(document,$0)},{self.integrationDiskSync(document,file,$0)},{self.integrationLive(document,file,$0)},{self.integrationTabs(document,$0)}]){
+            self.runSteps([{self.integrationMenus(document,$0)},{self.integrationAccelerators($0)},{self.integrationMenuState(document,$0)},{self.integrationFonts(document,$0)},{self.integrationPinch(document,$0)},{self.integrationAppearance(document,$0)},{self.integrationVersions(document,file,$0)},{self.integrationPrint(document,directory,$0)},{self.integrationShare(document,$0)},{self.integrationDiskSync(document,file,$0)},{done in if Edition.isStore{done()}else{self.integrationLive(document,file,done)}},{self.integrationTabs(document,$0)}]){
                 self.smokeFinishing=true;let sidecar=LiveContextFile.url(file);document.closeApproved()
                 self.check(!FileManager.default.fileExists(atPath:sidecar.path),"closing a shared window removes its live context")
                 try? NSFileVersion.removeOtherVersionsOfItem(at:file);try? FileManager.default.removeItem(at:directory)
@@ -135,7 +135,7 @@ extension Studio {
                 self.js(document,"return (await window.desktop.fonts()).includes('Fxrmax');"){value in
                     self.check(value as? Bool==true,"native font list includes the new family")
                     CTFontManagerUnregisterFontsForURL(url as CFURL,.process,nil)
-                    self.clipboardWait(document,"document.querySelector('[aria-label=\"Resolve missing fonts\"]')?.title.includes('Fxrmax')"){self.check(true,"renderer reports removal of an installed family");self.integrationUserFont(document,url,done)}
+                    self.clipboardWait(document,"document.querySelector('[aria-label=\"Resolve missing fonts\"]')?.title.includes('Fxrmax')"){self.check(true,"renderer reports removal of an installed family");if Edition.isStore{done()}else{self.integrationUserFont(document,url,done)}}
                 }
             }
         }
@@ -268,7 +268,7 @@ extension Studio {
                             self.check(document.state?.dirty==true,"undoing a reload is one step and marks the window edited")
                             self.js(document,"await window.__studioCommand('redo');return true;"){_ in
                                 self.until("reload redoes",{document.state?.name=="Changed on disk" && document.state?.dirty==false}){
-                                    self.mcpWriterStep(document,file,lock,done)
+                                    if Edition.isStore{done()}else{self.mcpWriterStep(document,file,lock,done)}
                                 }
                             }
                         }

@@ -19,6 +19,7 @@ extension Studio {
         let directory=FileManager.default.temporaryDirectory.appendingPathComponent("forma-acceptance-"+UUID().uuidString,isDirectory:true);smokeDirectory=directory
         do{try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)}catch{smokeFail(error.localizedDescription)}
         initial.window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true)
+        if wantsShowcase{runShowcase(initial);return}
         let chosen=acceptanceSteps(initial,directory).filter{acceptanceFilter?.contains($0.0) ?? true}
         runSteps(chosen.map{step in {next in fputs("acceptance group: "+step.0+"\n",stderr);initial.window.makeKeyAndOrderFront(nil);NSApp.activate(ignoringOtherApps:true);self.later(0.2){step.1(next)}}}){
             self.smokeFinishing=true;for document in Array(self.documents){document.closeApproved()};try? FileManager.default.removeItem(at:directory)
@@ -190,7 +191,7 @@ extension Studio {
     func acceptGpuProcessLoss(_ document:DocumentWindow,_ done:@escaping()->Void){
         guard let pid=document.web.value(forKey:"_gpuProcessIdentifier") as? Int32,pid>0 else{fputs("GPU process identity unavailable: real GPU kill skipped\n",stderr);done();return}
         js(document,"window.__gpu=[];const c=window.__formaGl.canvas;c.addEventListener('webglcontextlost',()=>window.__gpu.push('lost'));c.addEventListener('webglcontextrestored',()=>window.__gpu.push('restored'));return true;"){_ in
-            guard Darwin.kill(pid,SIGKILL)==0 else{self.smokeFail("GPU process signal")}
+            guard self.smokeKill(pid) else{self.smokeFail("GPU process signal")}
             self.page(document,"const image=()=>document.querySelector('#forma-design-canvas pattern[id^=\"fill-accept-rect\"] image')?.getAttribute('href');await wait(()=>window.__gpu.includes('restored'),'GPU context restored',12000);await wait(image,'shader back after GPU process death',6000);return window.__gpu.join(' ');"){value in
                 self.check(value as? String=="lost restored","a killed GPU process loses the WebGL context and the shader repaints in the same renderer (\(value as? String ?? ""))")
                 done()
@@ -442,7 +443,7 @@ extension Studio {
         }}
     }
     func rendererPid(_ document:DocumentWindow)->Int32 {guard let pid=document.web.value(forKey:"_webProcessIdentifier") as? Int32,pid>0 else{smokeFail("renderer process identity")};return pid}
-    func killRenderer(_ document:DocumentWindow){guard Darwin.kill(rendererPid(document),SIGKILL)==0 else{smokeFail("renderer signal")}}
+    func killRenderer(_ document:DocumentWindow){guard smokeKill(rendererPid(document)) else{smokeFail("renderer signal")}}
     /** Two edits: the first reaches the repository with its Undo history, the second exists only in the journal when the WebContent process is killed. */
     func acceptCrash(_ document:DocumentWindow,_ directory:URL,_ done:@escaping()->Void){
         loadDocument(document,acceptanceDocument("accept-crash","Crash")){

@@ -564,10 +564,10 @@
     "category": "Mac system integration",
     "name": "App sandbox file access",
     "priority": "must",
-    "status": "planned",
+    "status": "partial",
     "verification": "reference-verification-pending",
     "source": "https://help.figma.com/hc/en-us/articles/15297425105303-Explore-design-files",
-    "notes": "Not adopted. A sandboxed probe passed the basic smoke, save, export and drop, so the local server and clipboard work, but it failed the integration run. Save's sibling lock file, live context's sibling file, path-based window restoration and the move of existing local data into a container all remain unsolved."
+    "notes": "The Mac App Store edition runs in the sandbox under its own identifier: chosen files stay reachable after a relaunch through security-scoped bookmarks, and saves use file coordination. The website edition is not sandboxed, and local data does not move between the two."
   },
   {
     "id": "UI-02-028",

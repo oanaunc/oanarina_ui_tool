@@ -20,6 +20,8 @@ extension Studio {
         print(json(["nativeLifecycle":true,"checks":smokeChecks,"count":smokeChecks.count]));fflush(stdout)
     }
     func smokeTerminate(){let timer=Timer(timeInterval:0,repeats:false){_ in NSApp.terminate(nil)};RunLoop.main.add(timer,forMode:.common);RunLoop.main.add(timer,forMode:.modalPanel)}
+    /** The sandbox refuses signals to WebKit's processes, so scripts/check-store.sh sends them for a store check build. */
+    func smokeKill(_ pid:Int32)->Bool {if Edition.isStore{fputs("forma-check-kill \(pid)\n",stderr);return true};return Darwin.kill(pid,SIGKILL)==0}
     func smokeFail(_ message:String)->Never {fputs("Native smoke failed: \(message)\n",stderr);exit(1)}
     func check(_ condition:Bool,_ name:String){if !condition{smokeFail(name)};smokeChecks.append(name)}
     func smokeJS(_ document:DocumentWindow,_ source:String,_ completion:@escaping(Any)->Void){document.web.callAsyncJavaScript(source,arguments:[:],in:nil,in:.page){result in switch result{case .success(let value):completion(value);case .failure(let error):self.smokeFail(((error as NSError).userInfo["WKJavaScriptExceptionMessage"] as? String ?? error.localizedDescription)+" in "+source.prefix(160))}}}
@@ -51,7 +53,7 @@ extension Studio {
                         print(self.json(["rendererRestart":true,"checks":self.smokeChecks]));fflush(stdout);self.smokeTerminate()
                     }
                 }
-                guard Darwin.kill(pid,SIGKILL)==0 else{self.smokeFail("renderer process signal")}
+                guard self.smokeKill(pid) else{self.smokeFail("renderer process signal")}
             }
             RunLoop.main.add(timer,forMode:.default)
         }
@@ -157,9 +159,9 @@ extension Studio {
                 self.smokeJS(document,"return await window.__studioState();"){state in
                     self.check((state as? [String:Any])?["revision"] as? Int==before.revision,"pre-ready menu command ignored")
                     let lock=URL(fileURLWithPath:url.path+".oanarina-mcp.lock")
-                    do{try Data("native test lock".utf8).write(to:lock)}catch{self.smokeFail(error.localizedDescription)}
+                    do{if !Edition.isStore{try Data("native test lock".utf8).write(to:lock)}}catch{self.smokeFail(error.localizedDescription)}
                     document.save(["name":"First.oui","data":raw]){value,error in
-                        self.check(error != nil && (try? Data(contentsOf:url))==original,"MCP lock prevents native overwrite")
+                        if Edition.isStore{self.check(value as? Bool==true && error==nil && !FileManager.default.fileExists(atPath:lock.path),"sandboxed save needs no file beside the project")}else{self.check(error != nil && (try? Data(contentsOf:url))==original,"MCP lock prevents native overwrite")}
                         try? FileManager.default.removeItem(at:lock)
                         do{var external=try JSONSerialization.jsonObject(with:original) as! [String:Any];external["name"]="External revision";try JSONSerialization.data(withJSONObject:external).write(to:url,options:.atomic)}catch{self.smokeFail(error.localizedDescription)}
                         let external=try! Data(contentsOf:url)

@@ -1,0 +1,33 @@
+Forma is a design studio for the Mac that keeps your files on your Mac. Draw an interface, plan it on a whiteboard, and present it as slides, all in one app. There is no account to create and nothing to subscribe to.
+
+DESIGN
+- Draw frames, shapes, pen paths, freehand strokes and text on an endless canvas.
+- Lay out screens with rows, stacks and grids that adjust as the content changes.
+- Build components with variants and properties, then reuse them across pages.
+- Save colors, text styles, effects and variables, and change them in one place.
+- Combine shapes, mask images, round any corner, and use gradients, blurs and shadows.
+- Pick a frame size for phones, tablets, desktops, presentations or paper with one click.
+
+PROTOTYPE
+- Connect layers to frames and click through your design in the presentation view.
+- Check spacing, sizes and CSS for any layer in the inspector.
+
+WHITEBOARD
+- Think with sticky notes, mind maps, tables, connectors and ink.
+- Run a timer or a quick vote on your own Mac.
+
+SLIDES
+- Build editable decks from templates and themes.
+- Add speaker notes and rehearse in presenter view.
+
+BRING WORK IN, TAKE IT OUT
+- Export PNG, JPEG, SVG and PDF.
+- Open SVG and PDF files, and supported content from .sketch and .fig files. A report lists anything that could not be kept.
+- Projects are single .oui files you can store and back up anywhere.
+
+MADE FOR THE MAC
+- Native windows, menus, file dialogs and clipboard, on Apple silicon and Intel.
+- Quick Look previews and Finder thumbnails for your projects.
+- Twenty-four font families work offline. You can also search the Google Fonts catalog and use fonts installed on your Mac.
+
+Forma works offline. It connects to the internet only to preview or download a Google Font you choose, or to show web content you add yourself. Forma does not include live collaboration or cloud storage.

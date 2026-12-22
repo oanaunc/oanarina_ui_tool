@@ -90,6 +90,11 @@ extension Studio {
         }
     }
     func acceptHelperPermission(_ document:DocumentWindow,_ directory:URL,_ done:@escaping()->Void){
+        if Edition.isStore{
+            let resources=integrationMenu("Resources");check(!resources.items.contains{["mcp","native-live-context"].contains($0.representedObject as? String ?? "")},"store edition offers no outside helper")
+            page(document,"await window.__studioCommand('preferences');await wait(()=>document.querySelector('[role=dialog]'),'preferences');if(document.querySelector('[aria-label=\"Allow live context for the local MCP helper\"]'))throw Error('helper setting shown');click('Close dialog',document.querySelector('[role=dialog]'));return true;"){_ in done()}
+            return
+        }
         let file=directory.appendingPathComponent("Helper.oui"),raw=acceptanceDocument("accept-helper","Helper")
         do{try Data(raw.utf8).write(to:file)}catch{smokeFail(error.localizedDescription)}
         loadDocument(document,raw){
