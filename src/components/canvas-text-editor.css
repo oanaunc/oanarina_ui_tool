@@ -4,3 +4,5 @@
 .app .canvas-text-surface ::selection{background:var(--selection-soft)}
 .app .canvas-text-editor::selection{background:var(--selection-soft)}
 .app svg.canvas[data-quiet-focus]:focus-visible{outline:none}
+.canvas{-webkit-user-select:none;user-select:none}
+.canvas :is(input,textarea,[contenteditable=true]),.canvas-text-editor{-webkit-user-select:text;user-select:text}

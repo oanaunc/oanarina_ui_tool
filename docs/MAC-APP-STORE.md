@@ -36,4 +36,4 @@ The checks share one port and use real events, so run them one at a time on a qu
 
 `STORE_BUILD` must rise with every upload. The options file sets `method` to `app-store-connect`, automatic signing, the team and `destination` to `upload`. Build 23 of 1.0.5 was the first upload.
 
-The listing text is in `docs/app-store`. The store pictures come from the check build: `scripts/showcase/build.mjs` makes the example projects, `SHOWCASE_DIR` adds them with a `plan.json` to the check app, and `FORMA_ACCEPTANCE=showcase` prints each picture as base64.
+The listing text is in `docs/app-store`. The store pictures come from the check build: `scripts/showcase/build.mjs` makes the example projects, `SHOWCASE_DIR` adds them with a `plan.json` to the check app, and `FORMA_ACCEPTANCE=showcase` prints each picture as base64. `scripts/showcase/films.mjs <projects folder>` writes that plan with the pictures and four films; `FORMA_SHOWCASE=film-design` runs one entry. A film prints one JPEG per frame as `forma-frame <name> <number> <ms> <base64>`, sent with real mouse and key events; assemble at 30 fps and convert the JPEG colors to BT.709.
