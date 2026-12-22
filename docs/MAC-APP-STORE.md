@@ -27,13 +27,13 @@ The separate identifier and port let both sit on one Mac. Their recovery copies,
 
 The checks share one port and use real events, so run them one at a time on a quiet Mac. Their files sit in the app's container, so they cannot prove access to files elsewhere. Check that by hand: open a project from another folder, quit, reopen the app, edit and save.
 
-`zoom` fails on macOS 27 in both editions, because its synthetic Command-scroll events no longer reach the page. The browser tests cover wheel zoom.
+All 129 acceptance checks passed on 1.0.6 build 24 on macOS 27, `zoom` included.
 
 ## Upload
 
-    STORE_BUILD=24 scripts/package-store.sh archive
+    STORE_BUILD=25 scripts/package-store.sh archive
     xcodebuild -exportArchive -archivePath build/store/archive/Forma.xcarchive -exportOptionsPlist <options> -exportPath <folder> -allowProvisioningUpdates
 
-`STORE_BUILD` must rise with every upload. The options file sets `method` to `app-store-connect`, automatic signing, the team and `destination` to `upload`. Build 23 of 1.0.5 was the first upload.
+`STORE_BUILD` must rise with every upload. The options file sets `method` to `app-store-connect`, automatic signing, the team and `destination` to `upload`. Build 23 of 1.0.5 was the first upload; 1.0.6 is build 24.
 
 The listing text is in `docs/app-store`. The store pictures come from the check build: `scripts/showcase/build.mjs` makes the example projects, `SHOWCASE_DIR` adds them with a `plan.json` to the check app, and `FORMA_ACCEPTANCE=showcase` prints each picture as base64. `scripts/showcase/films.mjs <projects folder>` writes that plan with the pictures and four films; `FORMA_SHOWCASE=film-design` runs one entry. A film prints one JPEG per frame as `forma-frame <name> <number> <ms> <base64>`, sent with real mouse and key events; assemble at 30 fps and convert the JPEG colors to BT.709.
