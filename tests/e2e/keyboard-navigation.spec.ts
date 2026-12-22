@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {blankDocument,node} from '../../src/model';
 import type {Page} from '@playwright/test';
 
 const start=async(page:Page)=>{await page.goto('/');await expect(page.getByRole('toolbar',{name:'Design tools'})).toBeVisible();await page.waitForTimeout(150);};
@@ -86,3 +87,4 @@ test('accent and contrast preferences persist and restyle the chrome only',async
 test('system increased contrast applies until overridden',async({browser})=>{
  const context=await browser.newContext({contrast:'more'} as never),page=await context.newPage();await start(page);await expect(page.locator('html')).toHaveAttribute('data-contrast','more');await page.evaluate(()=>{localStorage.setItem('oui-interface-contrast','standard');window.dispatchEvent(new StorageEvent('storage',{key:'oui-interface-contrast'}));});await expect(page.locator('html')).not.toHaveAttribute('data-contrast','more');await context.close();
 });
+test('clicking into a field shows no tooltip over the panel',async({page})=>{const d=blankDocument();d.fonts=[];d.pages[0].nodes=[node('rectangle',{id:'box',name:'Box',x:80,y:80,width:120,height:90})];await page.addInitScript(doc=>localStorage.setItem('oui-active',JSON.stringify(doc)),d);await page.goto('/');await page.locator('[data-layer-id="box"]').click();const field=page.getByRole('spinbutton',{name:'Radius',exact:true});await field.click();await expect(field).toBeFocused();await expect(page.getByRole('tooltip')).toHaveCount(0);});

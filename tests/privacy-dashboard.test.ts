@@ -19,7 +19,7 @@ describe('privacy claims are checked against the source',()=>{
   const declared=new Set(localStorageCatalog.map(e=>e.key));expect([...keys].filter(k=>!declared.has(k))).toEqual([]);expect([...databases].sort()).toEqual(databaseCatalog.map(e=>e.key).sort());
  });
  it('the only absolute network destinations in src/ are the disclosed Google Fonts hosts',()=>{
-  const fetches=all.flatMap(({path,text})=>[...text.matchAll(/\bfetch\(([^,)]*)/g)].map(m=>({path,target:m[1].trim()}))).filter(f=>!/worker|pdf-import-render/.test(f.path)&&!f.target.startsWith('{name')),relative=fetches.filter(f=>/^'\.\//.test(f.target));
+  const fetches=all.flatMap(({path,text})=>[...text.matchAll(/\bfetch\(([^,)]*)/g)].map(m=>({path,target:m[1].trim()}))).filter(f=>!/worker|pdf-import-render/.test(f.path)&&!f.target.startsWith('{name')),relative=fetches.filter(f=>/^['`]\.\//.test(f.target));
   expect(relative.length).toBeGreaterThan(3);const dynamic=fetches.filter(f=>!relative.includes(f)).map(f=>f.target).sort();expect(new Set(dynamic)).toEqual(new Set(['googleFontUrl(f','url']));
   const fonts=all.find(f=>f.path.endsWith('src/fonts.ts'))!.text;expect(fonts).toContain("'https://fonts.googleapis.com");expect(fonts).toContain('https:\\/\\/fonts\\.gstatic\\.com');
   for(const {path,text} of all){if(/privacy-inventory/.test(path))continue;expect(/sendBeacon|new WebSocket\(|new EventSource\(|new XMLHttpRequest/.test(text),path).toBe(false);}

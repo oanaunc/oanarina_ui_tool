@@ -15,7 +15,7 @@
 .app .resource-filters [role=tab][aria-selected=true]{background:var(--accent-fill);color:var(--on-accent)}
 
 /* Tooltips shown on keyboard focus. Pointer events pass through, so a tip can never block a click. */
-.focus-tooltip{position:fixed;z-index:1000;transform:translate(-50%,-100%);max-width:min(320px,calc(100vw - 24px));padding:5px 8px;border-radius:5px;background:#111014;color:#fff;border:1px solid #ffffff59;font-size:11px;line-height:1.35;pointer-events:none;white-space:normal;text-align:center;box-shadow:0 4px 14px #0006}
+.focus-tooltip{position:fixed;z-index:1000;transform:translate(-50%,-100%);width:max-content;max-width:min(260px,calc(100vw - 24px));padding:5px 8px;border-radius:5px;background:#111014;color:#fff;border:1px solid #ffffff59;font-size:11px;line-height:1.35;pointer-events:none;white-space:normal;text-align:center;box-shadow:0 4px 14px #0006}
 .focus-tooltip-below{transform:translate(-50%,0)}
 .error-announcer{position:fixed;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 

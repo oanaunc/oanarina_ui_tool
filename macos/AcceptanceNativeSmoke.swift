@@ -739,10 +739,12 @@ extension Studio {
     /** Real Command-scroll events into the shipped editor on a page of about 330 layers, at the pace of a turning mouse wheel. */
     func acceptWheelZoom(_ document:DocumentWindow,_ done:@escaping()->Void){
         func wheel(_ lines:Int32,_ x:CGFloat,_ y:CGFloat){
-            let inWindow=document.web.convert(NSPoint(x:x,y:y),to:nil),screen=document.window.convertPoint(toScreen:inWindow),top=(NSScreen.screens.first?.frame.height ?? 0)-screen.y
+            /* An event made here has no window, so AppKit reads its screen point as the window point. Aim with that, wherever the window sits. */
+            let inWindow=document.web.convert(NSPoint(x:x,y:y),to:nil),top=(NSScreen.screens.first?.frame.height ?? 0)-inWindow.y
             guard let cg=CGEvent(scrollWheelEvent2Source:nil,units:.line,wheelCount:1,wheel1:lines,wheel2:0,wheel3:0) else{smokeFail("wheel event")}
-            cg.flags = .maskCommand;cg.location=CGPoint(x:screen.x,y:top);let number=Int64(document.window.windowNumber);cg.setIntegerValueField(.mouseEventWindowUnderMousePointer,value:number);cg.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent,value:number)
+            cg.flags = .maskCommand;cg.location=CGPoint(x:inWindow.x,y:top);let number=Int64(document.window.windowNumber);cg.setIntegerValueField(.mouseEventWindowUnderMousePointer,value:number);cg.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent,value:number)
             guard let event=NSEvent(cgEvent:cg) else{smokeFail("wheel event")}
+            guard abs(event.locationInWindow.x-inWindow.x)<1,abs(event.locationInWindow.y-inWindow.y)<1 else{smokeFail("the scroll event misses the canvas")}
             document.window.sendEvent(event)
         }
         loadDocument(document,acceptanceDocument("accept-zoom","Zoom",edit:zoomPage)){

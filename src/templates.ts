@@ -41,6 +41,14 @@ function dashboard(){const {d,add,text}=design('Tempo · project dashboard',1200
 function retro(){const d=createWhiteboardDocument();d.name='Team retrospective';d.pages[0].name='Retrospective';for(let i=0;i<3;i++){d.pages[0].nodes.push(node('text',{name:'Column '+i,x:80+i*320,y:70,width:280,height:60,text:['What worked','What we learned','What comes next'][i],fontSize:28,fontWeight:600}));addSticky(d,d.pages[0].id,{x:80+i*320,y:180},['A small win worth celebrating…','One thing we want to understand…','A concrete next step…'][i],'Team',['#bde8d0','#d8caf8','#fff1a8'][i]);}return d;}
 function journey(){const d=createWhiteboardDocument();d.name='Customer journey';d.pages[0].name='Journey';const ids=['Discover','Try','Return'].map((name,i)=>addSticky(d,d.pages[0].id,{x:80+i*360,y:160},name+'\n\nWhat does the person need?','Team',['#c4e5fb','#f9c3d5','#bde8d0'][i]));addConnector(d,d.pages[0].id,ids[0],ids[1],'elbow','First impression');addConnector(d,d.pages[0].id,ids[1],ids[2],'elbow','Build confidence');return d;}
 function story(){const d=createSlideDocument();d.name='An idea worth sharing';addSlide(d,'section');addSlide(d,'grid');return d;}
+/** Complete projects with photographs. They are files beside the editor, read only when someone picks one. */
+export const exampleProjects:Omit<TemplateDefinition,'create'>[]=[
+ {id:'shop',name:'Nook · furniture shop',category:'Mobile',description:'Three linked phone screens and a website for a furniture shop.'},
+ {id:'trips',name:'Coastline · travel guide',category:'Mobile',description:'Full-height photographs with gradients, blur and large type.'},
+ {id:'board',name:'Nook · launch plan',category:'Whiteboard',description:'Sticky notes, connected decisions and a task table.'},
+ {id:'deck',name:'House on the hill · review',category:'Presentation',description:'Five slides with speaker notes and a fade between them.'}
+];
+export async function loadExample(id:string):Promise<DesignDocument>{const example=exampleProjects.find(e=>e.id===id);if(!example)throw Error('Choose a listed example.');const response=await fetch(`./examples/${example.id}.json`);if(!response.ok)throw Error('This example could not be read. Try again.');return templateDocument(await response.json());}
 export const templates:TemplateDefinition[]=[
  {id:'orbit',name:'Orbit · creative studio',category:'Web',description:'A warm editorial landing page with an editable hero, shapes and work card.',create:landing},
  {id:'margin',name:'Margin · reading companion',category:'Mobile',description:'A mobile reading library, featured book and bookshelf.',create:reader},
