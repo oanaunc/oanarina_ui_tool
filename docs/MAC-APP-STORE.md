@@ -5,7 +5,7 @@ Forma ships in two editions from the same source.
 | | Website edition | App Store edition |
 | --- | --- | --- |
 | Bundle identifier | `com.oanarinaldi.uitool` | `com.oanarinaldi.forma` |
-| Local server | 127.0.0.1:51981 | 127.0.0.1:51983 |
+| Local server | 127.0.0.1:51981 | none, `forma-app://editor` |
 | App Sandbox | no | yes |
 | Built by | `scripts/build-mac.sh`, `scripts/package-mac.sh` | `scripts/package-store.sh` |
 
@@ -27,13 +27,13 @@ The separate identifier and port let both sit on one Mac. Their recovery copies,
 
 The checks share one port and use real events, so run them one at a time on a quiet Mac. Their files sit in the app's container, so they cannot prove access to files elsewhere. Check that by hand: open a project from another folder, quit, reopen the app, edit and save.
 
-All 129 acceptance checks passed on 1.0.6 build 24 on macOS 27, `zoom` included.
+On 1.0.6 build 25 every acceptance group passed on macOS 27. Real clicks and keys from someone using the Mac make groups fail at random, so rerun a failed group alone.
 
 ## Upload
 
-    STORE_BUILD=25 scripts/package-store.sh archive
+    STORE_BUILD=26 scripts/package-store.sh archive
     xcodebuild -exportArchive -archivePath build/store/archive/Forma.xcarchive -exportOptionsPlist <options> -exportPath <folder> -allowProvisioningUpdates
 
-`STORE_BUILD` must rise with every upload. The options file sets `method` to `app-store-connect`, automatic signing, the team and `destination` to `upload`. Build 23 of 1.0.5 was the first upload; 1.0.6 is build 24.
+`STORE_BUILD` must rise with every upload. The options file sets `method` to `app-store-connect`, automatic signing, the team and `destination` to `upload`. Build 23 of 1.0.5 was the first upload; 1.0.6 is build 25. Apple stopped build 23 over `com.apple.security.network.server`, so the store edition no longer has a local server: `EditorFiles` in `macos/Edition.swift` hands the bundled files to WebKit under `forma-app://editor`. The website edition keeps `127.0.0.1:51981`, because existing local files are stored under that address.
 
 The listing text is in `docs/app-store`. The store pictures come from the check build: `scripts/showcase/build.mjs` makes the example projects, `SHOWCASE_DIR` adds them with a `plan.json` to the check app, and `FORMA_ACCEPTANCE=showcase` prints each picture as base64. `scripts/showcase/films.mjs <projects folder>` writes that plan with the pictures and four films; `FORMA_SHOWCASE=film-design` runs one entry. A film prints one JPEG per frame as `forma-frame <name> <number> <ms> <base64>`, sent with real mouse and key events; assemble at 30 fps and convert the JPEG colors to BT.709.

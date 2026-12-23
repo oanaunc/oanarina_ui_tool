@@ -54,7 +54,7 @@ export const privacyStatements:readonly string[]=[
  'Links you click, such as the online guide or a layer hyperlink, open in your default browser.',
 ];
 export const nativeStatements:readonly string[]=[
- `The Mac app serves its own interface from 127.0.0.1:${isStoreEdition()?51983:51981}, which only this computer can reach.`,
+ isStoreEdition()?'The Mac app reads its own interface straight from the app. Nothing in it listens for network connections.':'The Mac app serves its own interface from 127.0.0.1:51981, which only this computer can reach.',
  'macOS keeps the recent files list, and Forma stores open window sessions in its app preferences so it can restore them.',
 ];
 export interface LocalStorageRow {key:string;bytes:number;entry?:StoredEntry;}
